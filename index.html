@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFF 抽卡測試</title>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f5f5f5;
+    padding:30px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    max-width:400px;
+    margin:auto;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    background:#06C755;
+    color:white;
+    margin-top:15px;
+}
+
+.result{
+    font-size:22px;
+    margin-top:20px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>🎴 LIFF 抽卡 Demo</h2>
+
+    <p id="user">讀取使用者中...</p>
+
+    <button onclick="drawCard()">抽一張</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+/* 🔥 把這裡改成你的 LIFF ID */
+const LIFF_ID = "2009227787-TWuKSCLa";
+
+/* 抽卡機率 */
+const cards = [
+    {name:"SSR ⭐⭐⭐⭐", weight:1},
+    {name:"SR ⭐⭐⭐", weight:8},
+    {name:"R ⭐⭐", weight:30},
+    {name:"N ⭐", weight:61},
+];
+
+function randomCard(){
+    const total = cards.reduce((a,b)=>a+b.weight,0);
+    let r = Math.random()*total;
+
+    for(const c of cards){
+        r -= c.weight;
+        if(r<=0) return c.name;
+    }
+}
+
+function drawCard(){
+    const result = randomCard();
+    document.getElementById("result").innerText =
+        "你抽到：" + result;
+}
+
+/* ===== LIFF 初始化 ===== */
+async function initLIFF(){
+
+    await liff.init({ liffId: LIFF_ID });
+
+    if(!liff.isLoggedIn()){
+        liff.login();
+        return;
+    }
+
+    const profile = await liff.getProfile();
+
+    document.getElementById("user").innerText =
+        "你好：" + profile.displayName +
+        "\nUserID：" + profile.userId;
+}
+
+initLIFF();
+</script>
+
+</body>
+</html>
